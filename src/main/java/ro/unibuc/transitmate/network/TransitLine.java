@@ -49,6 +49,15 @@ public class TransitLine {
     }
 
     public LineStop addStop(Stop stop, int minutesFromStart) {
+        if (stops.isEmpty() && minutesFromStart != 0) {
+            throw new NetworkException(NetworkError.FIRST_STOP_NOT_AT_ZERO);
+        }
+        if (!stops.isEmpty() && minutesFromStart <= stops.get(stops.size() - 1).getMinutesFromStart()) {
+            throw new NetworkException(NetworkError.TIME_NOT_INCREASING);
+        }
+        if (stops.stream().anyMatch(existing -> existing.getStop().isSameAs(stop))) {
+            throw new NetworkException(NetworkError.STOP_ALREADY_ON_LINE);
+        }
         LineStop lineStop = new LineStop(this, stop, stops.size(), minutesFromStart);
         stops.add(lineStop);
         return lineStop;
