@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Retea de transport - TransitMate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Retea de transport</h1>
+    <p>Liniile, statiile si orarele vazute de calatori. Modificarile sunt vizibile imediat.</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Eroare</div>
+    <div class="alert alert-ok" th:if="${message}" th:text="${message}">Salvat</div>
+
+    <h2>Linii</h2>
+    <table>
+        <thead>
+        <tr><th>Linie</th><th>Mijloc</th><th>Traseu</th><th>Statii</th><th>Curse</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="line : ${lines}">
+            <td><strong th:text="${line.number()}">M2</strong></td>
+            <td th:text="${line.modeLabel()}">Metrou</td>
+            <td th:text="${line.name()}">Traseu</td>
+            <td th:text="${line.stopCount()}">0</td>
+            <td th:text="${line.tripCount()}">0</td>
+            <td><a class="link" th:href="@{/admin/network/lines/{id}(id=${line.id()})}">Administreaza</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <form class="row-form" th:action="@{/admin/network/lines}" method="post">
+        <input name="number" type="text" placeholder="Numar (ex. 105)" required>
+        <select name="mode">
+            <option th:each="mode : ${modes}" th:value="${mode}" th:text="${mode.label}">Autobuz</option>
+        </select>
+        <input name="name" type="text" placeholder="Traseu (ex. Gara de Nord - Eroilor)" required>
+        <button type="submit">Adauga linia</button>
+    </form>
+
+    <h2>Statii</h2>
+    <table>
+        <thead>
+        <tr><th>Statie</th><th>Redenumire</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="stop : ${stops}">
+            <td th:text="${stop.name()}">Statie</td>
+            <td>
+                <form class="row-form" th:action="@{/admin/network/stops/{id}/rename(id=${stop.id()})}" method="post">
+                    <input name="name" type="text" th:value="${stop.name()}" required>
+                    <button class="small" type="submit">Redenumeste</button>
+                </form>
+            </td>
+            <td>
+                <form th:action="@{/admin/network/stops/{id}/delete(id=${stop.id()})}" method="post">
+                    <button class="small danger" type="submit">Sterge</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <form class="row-form" th:action="@{/admin/network/stops}" method="post">
+        <input name="name" type="text" placeholder="Nume statie noua" required>
+        <button type="submit">Adauga statia</button>
+    </form>
+
+    <div class="nav"><a class="link" th:href="@{/admin}">Inapoi</a></div>
+</main>
+</body>
+</html>

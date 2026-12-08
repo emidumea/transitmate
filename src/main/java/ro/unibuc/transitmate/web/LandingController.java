@@ -33,6 +33,7 @@ public class LandingController {
 
     @GetMapping("/admin")
     public String admin(Authentication authentication, Model model) {
+        model.addAttribute("adminTools", true);
         return dashboard(authentication, model, Role.ADMIN);
     }
 

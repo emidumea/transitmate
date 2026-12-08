@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Orarul statiei - TransitMate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1 th:text="${timetable.stopName()}">Statie</h1>
+    <p>
+        Urmatoarele plecari, ora Romaniei. Acum este
+        <strong th:text="${timetable.nowLabel()}">08:00</strong>
+        (<span th:text="${timetable.dayTypeLabel()}">Zi lucratoare</span>).
+    </p>
+
+    <form class="row-form" th:action="@{/stops/{id}(id=${timetable.stopId()})}" method="get">
+        <select name="line">
+            <option value="">Toate liniile</option>
+            <option th:each="option : ${timetable.lines()}" th:value="${option.id()}" th:text="${option.label()}"
+                    th:selected="${option.id() == timetable.selectedLine()}">M2</option>
+        </select>
+        <button type="submit">Filtreaza</button>
+    </form>
+
+    <table th:if="${!timetable.departures().isEmpty()}">
+        <thead>
+        <tr><th>Ora</th><th>Linie</th><th>Mijloc</th><th>Directia</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="departure : ${timetable.departures()}">
+            <td><strong th:text="${departure.timeLabel()}">08:04</strong></td>
+            <td th:text="${departure.lineNumber()}">M2</td>
+            <td th:text="${departure.modeLabel()}">Metrou</td>
+            <td th:text="'spre ' + ${departure.direction()}">spre Piata Victoriei</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted" th:if="${timetable.departures().isEmpty()}">Nu mai sunt plecari astazi din aceasta statie.</p>
+
+    <div class="nav">
+        <a class="link" th:href="@{/stops}">Toate statiile</a>
+        <a class="link" th:href="@{/}">Pagina principala</a>
+    </div>
+</main>
+</body>
+</html>
