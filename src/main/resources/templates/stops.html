@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Statii - TransitMate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Orarul statiilor</h1>
+    <p>Alege o statie ca sa vezi urmatoarele plecari.</p>
+    <ul class="list">
+        <li th:each="stop : ${stops}">
+            <a class="link" th:href="@{/stops/{id}(id=${stop.id()})}" th:text="${stop.name()}">Statie</a>
+        </li>
+    </ul>
+    <div class="nav"><a class="link" th:href="@{/}">Inapoi la pagina principala</a></div>
+</main>
+</body>
+</html>
