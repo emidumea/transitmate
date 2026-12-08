@@ -54,35 +54,16 @@ public class TransitLine {
     }
 
     public LineStop addStop(Stop stop, int minutesFromStart) {
-        if (stops.isEmpty() && minutesFromStart != 0) {
-            throw new NetworkException(NetworkError.FIRST_STOP_NOT_AT_ZERO);
-        }
-        if (!stops.isEmpty() && minutesFromStart <= stops.get(stops.size() - 1).getMinutesFromStart()) {
-            throw new NetworkException(NetworkError.TIME_NOT_INCREASING);
-        }
-        if (stops.stream().anyMatch(existing -> existing.getStop().isSameAs(stop))) {
-            throw new NetworkException(NetworkError.STOP_ALREADY_ON_LINE);
-        }
+        RouteRules.checkNextStop(stops, stop, minutesFromStart);
         LineStop lineStop = new LineStop(this, stop, stops.size(), minutesFromStart);
         stops.add(lineStop);
         return lineStop;
     }
 
     public Trip addTrip(LocalTime departure, DayType dayType) {
-        if (stops.size() < 2) {
-            throw new NetworkException(NetworkError.LINE_NEEDS_TWO_STOPS);
-        }
-        boolean duplicate = trips.stream()
-                .anyMatch(trip -> trip.getDayType() == dayType && trip.getDepartureTime().equals(departure));
-        if (duplicate) {
-            throw new NetworkException(NetworkError.DUPLICATE_TRIP);
-        }
+        RouteRules.checkNewTrip(stops, trips, departure, dayType);
         Trip trip = new Trip(this, departure, dayType);
-        int index = 0;
-        while (index < trips.size() && !trips.get(index).getDepartureTime().isAfter(departure)) {
-            index++;
-        }
-        trips.add(index, trip);
+        trips.add(RouteRules.insertionIndex(trips, departure), trip);
         return trip;
     }
 
