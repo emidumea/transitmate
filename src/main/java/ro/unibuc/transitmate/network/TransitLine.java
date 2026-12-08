@@ -67,6 +67,28 @@ public class TransitLine {
         return trip;
     }
 
+    public void update(TransportMode mode, String name) {
+        this.mode = mode;
+        this.name = name;
+    }
+
+    public void removeLastStop() {
+        if (stops.isEmpty()) {
+            throw new NetworkException(NetworkError.NO_STOPS);
+        }
+        if (!trips.isEmpty() && stops.size() <= RouteRules.MIN_STOPS_FOR_TRIPS) {
+            throw new NetworkException(NetworkError.LINE_NEEDS_TWO_STOPS);
+        }
+        stops.remove(stops.size() - 1);
+    }
+
+    public void removeTrip(Long tripId) {
+        boolean removed = trips.removeIf(trip -> tripId.equals(trip.getId()));
+        if (!removed) {
+            throw new NetworkException(NetworkError.NOT_FOUND);
+        }
+    }
+
     public Long getId() {
         return id;
     }

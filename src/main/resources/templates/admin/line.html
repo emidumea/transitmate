@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Linie - TransitMate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1 th:text="'Linia ' + ${line.number()}">Linia</h1>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Eroare</div>
+    <div class="alert alert-ok" th:if="${message}" th:text="${message}">Salvat</div>
+
+    <form class="row-form" th:action="@{/admin/network/lines/{id}/update(id=${line.id()})}" method="post">
+        <select name="mode">
+            <option th:each="mode : ${modes}" th:value="${mode}" th:text="${mode.label}"
+                    th:selected="${mode == line.mode()}">Autobuz</option>
+        </select>
+        <input name="name" type="text" th:value="${line.name()}" required>
+        <button type="submit">Salveaza</button>
+    </form>
+
+    <h2>Traseu</h2>
+    <table>
+        <thead>
+        <tr><th>#</th><th>Statie</th><th>Minute de la capat</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="stop : ${line.stops()}">
+            <td th:text="${stop.order()}">1</td>
+            <td th:text="${stop.stopName()}">Statie</td>
+            <td th:text="${stop.minutesFromStart()}">0</td>
+        </tr>
+        </tbody>
+    </table>
+    <form class="row-form" th:action="@{/admin/network/lines/{id}/stops(id=${line.id()})}" method="post">
+        <select name="stopId">
+            <option th:each="stop : ${stops}" th:value="${stop.id()}" th:text="${stop.name()}">Statie</option>
+        </select>
+        <input name="minutesFromStart" type="number" min="0" placeholder="Minute de la capat" required>
+        <button type="submit">Adauga la capatul traseului</button>
+    </form>
+    <form th:action="@{/admin/network/lines/{id}/stops/remove-last(id=${line.id()})}" method="post">
+        <button class="small danger" type="submit">Scoate ultima statie</button>
+    </form>
+
+    <h2>Curse (ora de plecare de la capat)</h2>
+    <form class="row-form" th:action="@{/admin/network/lines/{id}/trips(id=${line.id()})}" method="post">
+        <input name="departure" type="time" required>
+        <select name="dayType">
+            <option th:each="dayType : ${dayTypes}" th:value="${dayType}" th:text="${dayType.label}">Zi lucratoare</option>
+        </select>
+        <button type="submit">Adauga cursa</button>
+    </form>
+    <div class="chips">
+        <form class="chip" th:each="trip : ${line.trips()}"
+              th:action="@{/admin/network/lines/{id}/trips/{tripId}/delete(id=${line.id()},tripId=${trip.id()})}"
+              method="post">
+            <span th:text="${trip.departure()} + ' · ' + ${trip.dayTypeLabel()}">07:00</span>
+            <button class="chip-delete" type="submit" title="Sterge cursa">x</button>
+        </form>
+    </div>
+
+    <form th:action="@{/admin/network/lines/{id}/delete(id=${line.id()})}" method="post">
+        <button class="danger" type="submit">Sterge linia</button>
+    </form>
+    <div class="nav"><a class="link" th:href="@{/admin/network}">Inapoi la retea</a></div>
+</main>
+</body>
+</html>

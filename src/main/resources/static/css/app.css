@@ -55,3 +55,20 @@ button, .button {
 table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e4e7ec; }
 th { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
+h2 { margin-top: 28px; font-size: 1.2rem; }
+select, input[type=number], input[type=time] {
+    padding: 9px 10px;
+    border: 1px solid #c9ced8;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #fff;
+}
+.row-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.row-form input[type=text] { width: auto; flex: 1 1 180px; }
+.row-form button { margin-top: 0; }
+button.small { padding: 6px 10px; font-size: 0.9rem; margin-top: 0; }
+button.danger { background: var(--error); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 20px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: #eef2f6; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 0.85rem; }
+.chip-delete { margin: 0; padding: 0 8px; background: transparent; color: var(--muted); font-size: 0.9rem; }
+.muted { color: var(--muted); }

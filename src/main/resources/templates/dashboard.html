@@ -10,6 +10,9 @@
 <main class="card">
     <h1 th:text="'Bun venit, ' + ${roleLabel}">Bun venit</h1>
     <p>Esti autentificat ca <strong th:text="${email}">email</strong>.</p>
+    <div class="nav" th:if="${adminTools}">
+        <a class="button" th:href="@{/admin/network}">Retea: linii, statii, orare</a>
+    </div>
     <form th:action="@{/logout}" method="post">
         <button type="submit">Deconectare</button>
     </form>

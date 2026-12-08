@@ -26,6 +26,10 @@ public class Stop {
         this.name = name;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     boolean isSameAs(Stop other) {
         return this == other || (id != null && id.equals(other.id));
     }
