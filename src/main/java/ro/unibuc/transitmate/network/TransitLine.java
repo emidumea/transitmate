@@ -12,6 +12,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,6 +39,10 @@ public class TransitLine {
     @OrderBy("stopIndex ASC")
     private List<LineStop> stops = new ArrayList<>();
 
+    @OneToMany(mappedBy = "line", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("departureTime ASC")
+    private List<Trip> trips = new ArrayList<>();
+
     protected TransitLine() {
         // cerut de JPA
     }
@@ -63,6 +68,24 @@ public class TransitLine {
         return lineStop;
     }
 
+    public Trip addTrip(LocalTime departure, DayType dayType) {
+        if (stops.size() < 2) {
+            throw new NetworkException(NetworkError.LINE_NEEDS_TWO_STOPS);
+        }
+        boolean duplicate = trips.stream()
+                .anyMatch(trip -> trip.getDayType() == dayType && trip.getDepartureTime().equals(departure));
+        if (duplicate) {
+            throw new NetworkException(NetworkError.DUPLICATE_TRIP);
+        }
+        Trip trip = new Trip(this, departure, dayType);
+        int index = 0;
+        while (index < trips.size() && !trips.get(index).getDepartureTime().isAfter(departure)) {
+            index++;
+        }
+        trips.add(index, trip);
+        return trip;
+    }
+
     public Long getId() {
         return id;
     }
@@ -81,5 +104,9 @@ public class TransitLine {
 
     public List<LineStop> getStops() {
         return Collections.unmodifiableList(stops);
+    }
+
+    public List<Trip> getTrips() {
+        return Collections.unmodifiableList(trips);
     }
 }
