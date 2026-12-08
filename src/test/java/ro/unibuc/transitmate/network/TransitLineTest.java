@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.LocalTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
 
@@ -57,6 +59,56 @@ class TransitLineTest {
         NetworkError error = errorFor(() -> line.addStop(unirii, 5));
 
         assertThat(error).isEqualTo(NetworkError.STOP_ALREADY_ON_LINE);
+    }
+
+    @Test
+    void keepsTripsInDepartureOrder() {
+        TransitLine line = lineWithTwoStops();
+
+        line.addTrip(LocalTime.of(8, 30), DayType.WEEKDAY);
+        line.addTrip(LocalTime.of(7, 0), DayType.WEEKDAY);
+        line.addTrip(LocalTime.of(7, 45), DayType.WEEKDAY);
+
+        assertThat(line.getTrips()).extracting(Trip::getDepartureTime)
+                .containsExactly(LocalTime.of(7, 0), LocalTime.of(7, 45), LocalTime.of(8, 30));
+    }
+
+    @Test
+    void rejectsATripOnALineWithFewerThanTwoStops() {
+        TransitLine line = newLine();
+        line.addStop(unirii, 0);
+
+        NetworkError error = errorFor(() -> line.addTrip(LocalTime.of(7, 0), DayType.WEEKDAY));
+
+        assertThat(error).isEqualTo(NetworkError.LINE_NEEDS_TWO_STOPS);
+        assertThat(line.getTrips()).isEmpty();
+    }
+
+    @Test
+    void rejectsTheSameDepartureTwiceForTheSameDayType() {
+        TransitLine line = lineWithTwoStops();
+        line.addTrip(LocalTime.of(7, 0), DayType.WEEKDAY);
+
+        NetworkError error = errorFor(() -> line.addTrip(LocalTime.of(7, 0), DayType.WEEKDAY));
+
+        assertThat(error).isEqualTo(NetworkError.DUPLICATE_TRIP);
+    }
+
+    @Test
+    void allowsTheSameDepartureOnADifferentDayType() {
+        TransitLine line = lineWithTwoStops();
+        line.addTrip(LocalTime.of(7, 0), DayType.WEEKDAY);
+
+        line.addTrip(LocalTime.of(7, 0), DayType.WEEKEND);
+
+        assertThat(line.getTrips()).hasSize(2);
+    }
+
+    private TransitLine lineWithTwoStops() {
+        TransitLine line = newLine();
+        line.addStop(unirii, 0);
+        line.addStop(universitate, 4);
+        return line;
     }
 
     private TransitLine newLine() {
