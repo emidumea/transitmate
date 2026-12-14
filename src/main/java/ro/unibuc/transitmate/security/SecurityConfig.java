@@ -15,7 +15,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // pagini publice: vizitatorul nu are nevoie de cont
-                        .requestMatchers("/", "/register", "/login", "/tickets", "/stops", "/stops/**",
+                        .requestMatchers("/", "/register", "/login", "/tickets", "/stops", "/stops/**", "/route",
                                 "/css/**", "/error").permitAll()
                         // fiecare rol are acces doar la zona lui
                         .requestMatchers("/rider/**").hasRole("RIDER")
