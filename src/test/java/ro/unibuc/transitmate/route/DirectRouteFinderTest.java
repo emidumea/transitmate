@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DirectRouteFinderTest {
 
@@ -61,5 +62,37 @@ class DirectRouteFinderTest {
         List<RouteOption> options = finder.find(List.of(tram), UNIRII, VICTORIEI, LocalTime.of(7, 0));
 
         assertThat(options).isEmpty();
+    }
+
+    @Test
+    void sortsTheOptionsByArrivalTime() {
+        LineSchedule bus = new LineSchedule("101", "Autobuz", List.of(UNIRII, UNIVERSITATE, ROMANA, VICTORIEI),
+                List.of(0, 5, 11, 16), List.of(LocalTime.of(8, 0)));
+
+        List<RouteOption> options = finder.find(List.of(bus, metro(LocalTime.of(8, 0))), UNIRII, VICTORIEI,
+                LocalTime.of(7, 50));
+
+        assertThat(options).extracting(RouteOption::lineNumber).containsExactly("M2", "101");
+    }
+
+    @Test
+    void returnsAtMostThreeOptions() {
+        List<LineSchedule> lines = List.of(
+                lineNumbered("L1", 10), lineNumbered("L2", 12), lineNumbered("L3", 14), lineNumbered("L4", 16));
+
+        List<RouteOption> options = finder.find(lines, UNIRII, VICTORIEI, LocalTime.of(7, 0));
+
+        assertThat(options).extracting(RouteOption::lineNumber).containsExactly("L1", "L2", "L3");
+    }
+
+    @Test
+    void rejectsASearchFromAStopToItself() {
+        assertThatThrownBy(() -> finder.find(List.of(metro(LocalTime.of(8, 0))), UNIRII, UNIRII, LocalTime.of(7, 0)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static LineSchedule lineNumbered(String number, int minutesToVictoriei) {
+        return new LineSchedule(number, "Autobuz", List.of(UNIRII, VICTORIEI), List.of(0, minutesToVictoriei),
+                List.of(LocalTime.of(8, 0)));
     }
 }
