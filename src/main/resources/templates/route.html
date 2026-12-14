@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cauta traseu - TransitMate</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="card wide">
+    <h1>Cauta traseu</h1>
+    <p>Trasee directe, fara schimbari, intre doua statii.</p>
+
+    <form th:action="@{/route}" method="get">
+        <label for="from">De la</label>
+        <input id="from" name="from" type="text" list="stop-names" th:value="${from}" autocomplete="off" required>
+
+        <label for="to">Pana la</label>
+        <input id="to" name="to" type="text" list="stop-names" th:value="${to}" autocomplete="off" required>
+
+        <label for="time">Plecare dupa ora (optional, implicit acum)</label>
+        <input id="time" name="time" type="time" th:value="${time}">
+
+        <datalist id="stop-names">
+            <option th:each="name : ${stopNames}" th:value="${name}"></option>
+        </datalist>
+
+        <button type="submit">Cauta</button>
+    </form>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Eroare</div>
+
+    <div th:if="${result}">
+        <h2 th:text="${result.fromName()} + ' - ' + ${result.toName()}">Traseu</h2>
+        <p class="muted">
+            Plecare dupa <span th:text="${result.afterLabel()}">08:00</span>,
+            <span th:text="${result.dayTypeLabel()}">Zi lucratoare</span>.
+        </p>
+        <table th:if="${!result.options().isEmpty()}">
+            <thead>
+            <tr><th>Linie</th><th>Mijloc</th><th>Plecare</th><th>Sosire</th><th>Durata</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="option : ${result.options()}">
+                <td><strong th:text="${option.lineNumber()}">M2</strong></td>
+                <td th:text="${option.modeLabel()}">Metrou</td>
+                <td th:text="${option.departureLabel()}">08:00</td>
+                <td th:text="${option.arrivalLabel()}">08:06</td>
+                <td th:text="${option.durationMinutes()} + ' min'">6 min</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" th:if="${result.options().isEmpty()}">
+            Nu exista un traseu direct intre aceste statii la ora aleasa.
+        </p>
+    </div>
+
+    <div class="nav"><a class="link" th:href="@{/}">Pagina principala</a></div>
+</main>
+</body>
+</html>
