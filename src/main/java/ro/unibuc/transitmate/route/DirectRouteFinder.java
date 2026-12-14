@@ -2,6 +2,7 @@ package ro.unibuc.transitmate.route;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -10,6 +11,9 @@ import java.util.List;
 public class DirectRouteFinder {
 
     public List<RouteOption> find(List<LineSchedule> lines, long fromStopId, long toStopId, LocalTime after) {
+        if (fromStopId == toStopId) {
+            throw new IllegalArgumentException("Statia de plecare si destinatia trebuie sa fie diferite");
+        }
         List<RouteOption> options = new ArrayList<>();
         for (LineSchedule line : lines) {
             int fromIndex = line.stopIds().indexOf(fromStopId);
@@ -28,6 +32,7 @@ public class DirectRouteFinder {
                 }
             }
         }
-        return options;
+        options.sort(Comparator.comparing(RouteOption::arrival).thenComparing(RouteOption::departure));
+        return options.size() > 3 ? List.copyOf(options.subList(0, 3)) : options;
     }
 }
