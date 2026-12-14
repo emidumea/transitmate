@@ -14,14 +14,19 @@ public class DirectRouteFinder {
         for (LineSchedule line : lines) {
             int fromIndex = line.stopIds().indexOf(fromStopId);
             int toIndex = line.stopIds().indexOf(toStopId);
-            if (fromIndex < 0 || toIndex < 0 || line.departures().isEmpty()) {
+            if (fromIndex < 0 || toIndex < 0 || fromIndex >= toIndex) {
                 continue;
             }
-            LocalTime start = line.departures().get(0);
             int fromMinutes = line.minutesFromStart().get(fromIndex);
             int toMinutes = line.minutesFromStart().get(toIndex);
-            options.add(new RouteOption(line.lineNumber(), line.modeLabel(),
-                    start.plusMinutes(fromMinutes), start.plusMinutes(toMinutes), toMinutes - fromMinutes));
+            for (LocalTime start : line.departures()) {
+                LocalTime departure = start.plusMinutes(fromMinutes);
+                if (!departure.isBefore(after)) {
+                    options.add(new RouteOption(line.lineNumber(), line.modeLabel(),
+                            departure, start.plusMinutes(toMinutes), toMinutes - fromMinutes));
+                    break;
+                }
+            }
         }
         return options;
     }
