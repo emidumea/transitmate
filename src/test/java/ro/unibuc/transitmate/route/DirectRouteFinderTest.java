@@ -28,4 +28,38 @@ class DirectRouteFinderTest {
         assertThat(options).containsExactly(
                 new RouteOption("M2", "Metrou", LocalTime.of(8, 0), LocalTime.of(8, 6), 6));
     }
+
+    @Test
+    void ignoresALineThatGoesTheOtherWay() {
+        List<RouteOption> options = finder.find(List.of(metro(LocalTime.of(8, 0))), VICTORIEI, UNIRII, LocalTime.of(7, 50));
+
+        assertThat(options).isEmpty();
+    }
+
+    @Test
+    void takesTheFirstTripThatHasNotLeftTheStopYet() {
+        LineSchedule line = metro(LocalTime.of(8, 0), LocalTime.of(8, 8), LocalTime.of(8, 16));
+
+        List<RouteOption> options = finder.find(List.of(line), UNIVERSITATE, VICTORIEI, LocalTime.of(8, 5));
+
+        assertThat(options).containsExactly(
+                new RouteOption("M2", "Metrou", LocalTime.of(8, 10), LocalTime.of(8, 14), 4));
+    }
+
+    @Test
+    void returnsNothingWhenEveryTripHasLeft() {
+        List<RouteOption> options = finder.find(List.of(metro(LocalTime.of(8, 0))), UNIRII, VICTORIEI, LocalTime.of(23, 0));
+
+        assertThat(options).isEmpty();
+    }
+
+    @Test
+    void returnsNothingWhenNoLineServesBothStops() {
+        LineSchedule tram = new LineSchedule("T5", "Tramvai", List.of(10L, 11L, UNIVERSITATE), List.of(0, 7, 15),
+                List.of(LocalTime.of(8, 0)));
+
+        List<RouteOption> options = finder.find(List.of(tram), UNIRII, VICTORIEI, LocalTime.of(7, 0));
+
+        assertThat(options).isEmpty();
+    }
 }
